@@ -4,7 +4,12 @@ A mirror of the exercise demonstration photographs from
 [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db),
 served to the STRIVE app through jsDelivr.
 
-**1,746 images · 869 exercises · two frames each (`0.jpg` start, `1.jpg` movement).**
+**1,746 images · 873 exercises · two frames each (`0.jpg` start, `1.jpg` movement).**
+
+Resized to 500px wide at q80 (46MB total). jsDelivr refuses to serve any
+package over 50MB that it has not already cached, and the app draws these at
+60px in a list, so the full-size 750x500 originals cost every user twice the
+pixels they could see and broke a quarter of the requests.
 
 ## Why this repo exists
 
@@ -44,15 +49,20 @@ exercises/<Exercise_Image_Id>/1.jpg
 `IMG_BASE` in `src/data/exercises.ts`:
 
 ```
-https://cdn.jsdelivr.net/gh/ghulamrasoolshirzai2003/strive-exercise-images@<commit-sha>/exercises
+https://cdn.jsdelivr.net/gh/ghulamrasoolshirzai2003/strive-exercise-images@v2/exercises
 ```
 
-Pinned to a commit, not a branch. A moving branch means a change here can empty
+Pinned to a tag, not a branch. A moving branch means a change here can empty
 the app's images without a release; a pin means the app shows what it was built
-against until someone deliberately moves it.
+against until someone deliberately changes that line.
 
 ## Updating
 
-Add or replace files, commit, then update the pinned SHA in the app. jsDelivr
-caches aggressively per-SHA, which is the point — a new SHA is a new URL and a
-cold cache, an existing SHA is immutable.
+Add or replace files, commit, then cut a **new tag** and point `IMG_BASE` at
+it. Never force-move an existing tag: jsDelivr caches per ref, including its
+verdict on whether the package is under the 50MB serving limit, so a moved tag
+keeps the old verdict and can keep serving 403s after the cause is fixed. A new
+tag is a new URL and a clean resolution.
+
+Keep the package under 50MB. `v1` was 94MB and jsDelivr refused roughly a
+quarter of its files.
